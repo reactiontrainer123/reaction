@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Реакц сургалт — багшийн хуудас</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%235B3E2B'/><rect x='5' y='5' width='10' height='10' rx='3' fill='%23E3A32A'/><rect x='17' y='5' width='10' height='10' rx='3' fill='%23C14A30'/><rect x='5' y='17' width='10' height='10' rx='3' fill='%237E9442'/><rect x='17' y='17' width='10' height='10' rx='3' fill='%233B6E72'/></svg>" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div>
+      <h1>Реакц сургалт</h1>
+      <div class="sub">Хүүхдийн ой тогтоолт, анхаарлын дасгал</div>
+    </div>
+  </div>
+  <div class="status-group">
+    <span class="who-chip">
+      <b id="meName">…</b>
+      <button type="button" id="btnLogout">Гарах</button>
+    </span>
+    <span id="wsPill" class="pill pill-off">Холбогдож байна</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="game">Тоглох</button>
+  <button class="tab" data-tab="devices">Төхөөрөмж</button>
+  <button class="tab" data-tab="players">Суралцагчид</button>
+  <button class="tab" data-tab="history">Түүх</button>
+  <button class="tab" data-tab="stats">Ахиц</button>
+</nav>
+
+<main>
+  <!-- ======================================================= ТОГЛОХ ==== -->
+  <section id="tab-game" class="tabpanel active">
+
+    <!-- ---------- Аль хайрцгаар тоглох вэ ---------- -->
+    <div class="devbar">
+      <span class="lbl">Хайрцаг</span>
+      <select id="devSel" aria-label="Төхөөрөмж"></select>
+      <span><span id="devDot" class="dot"></span><span id="devInfo" class="muted"></span></span>
+      <span class="spacer"></span>
+      <button id="btnTest" class="btn btn-sm btn-ghost" disabled>Гэрэл шалгах</button>
+    </div>
+
+    <!-- ---------- Эсгий самбар: хуудасны гол дүр ---------- -->
+    <div class="board" id="board">
+
+      <div class="padrow" data-limb="hand">
+        <div class="padrow-head">ГАРААР ДАРАХ</div>
+        <div id="lampsHand" class="pads"></div>
+      </div>
+
+      <div class="padrow" data-limb="foot">
+        <div class="padrow-head">ХӨЛӨӨР ДАРАХ</div>
+        <div id="lampsFoot" class="pads"></div>
+      </div>
+
+      <div class="readout">
+        <div class="big is-idle">
+          <b id="stAvg">–</b>
+          <span id="stAvgLabel">Дундаж хугацаа</span>
+        </div>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="big is-idle">
+          <b id="stProgress">0 / 0</b>
+          <span>Алхам</span>
+        </div>
+      </div>
+
+      <div id="beads" class="beads"></div>
+
+      <div class="boardfoot">
+        <div id="boardState" class="boardstate">Тоглогчоо сонгоод «Эхлүүлэх» дарна уу.</div>
+        <div class="ministats">
+          <div class="mini"><b id="stBest">–</b><span>Хамгийн хурдан</span></div>
+          <div class="mini alert"><b id="stWrong">–</b><span>Алдаа</span></div>
+          <div class="mini"><b id="stElapsed">–</b><span>Нийт хугацаа</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- Гурван энгийн алхам ---------- -->
+    <div class="steps">
+      <div class="step">
+        <h2><i>1</i>Хэн тоглох вэ?</h2>
+        <select id="cfgPlayer" aria-label="Тоглогч"></select>
+      </div>
+
+      <div class="step">
+        <h2><i>2</i>Гараар эсвэл хөлөөр?</h2>
+        <div id="limbSeg" class="seg"></div>
+      </div>
+
+      <div class="step">
+        <h2><i>3</i>Ямар дасгал?</h2>
+        <div id="levelCards" class="level-cards"></div>
+      </div>
+    </div>
+
+    <!-- ---------- Ганц гол үйлдэл ---------- -->
+    <div class="actionrow">
+      <button id="btnStart" class="btn btn-go" disabled>Эхлүүлэх</button>
+      <button id="btnStop" class="btn btn-stop" disabled>Зогсоох</button>
+    </div>
+
+    <div id="prepInfo" class="notice">Төхөөрөмж холбогдохыг хүлээж байна.</div>
+
+    <!-- ---------- Нуусан нэмэлт тохиргоо ---------- -->
+    <details class="more">
+      <summary>Нэмэлт тохиргоо</summary>
+      <div class="more-body">
+
+        <h3>Дохио</h3>
+        <label class="checkfield">
+          <input id="cfgAudio" type="checkbox" />
+          <span id="cueLabel"></span>
+        </label>
+        <div id="audioNote" class="hint"></div>
+
+        <h3>Дасгалын нарийвчилсан тохиргоо</h3>
+        <div class="row">
+          <label class="field">
+            <span>Хэдэн удаа дарах вэ?</span>
+            <input id="cfgSteps" type="number" min="1" max="200" />
+          </label>
+          <label class="field">
+            <span>Гэрэл хоорондын завсар <em>(мс)</em></span>
+            <input id="cfgGap" type="number" min="0" max="5000" step="50" />
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>Эхлэхийн өмнөх тоолол <em>(мс)</em></span>
+            <input id="cfgCountdown" type="number" min="0" max="10000" step="500" />
+          </label>
+          <label class="field">
+            <span>Хариу өгөх хугацаа <em>(мс, 0 = хязгааргүй)</em></span>
+            <input id="cfgTimeout" type="number" min="0" max="60000" step="100" />
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>Гэрлийн тоо</span>
+            <select id="cfgMode"></select>
+          </label>
+          <label class="field">
+            <span>Дараалал</span>
+            <select id="cfgPattern"></select>
+          </label>
+        </div>
+
+        <label class="field" id="customWrap" hidden>
+          <span>Өөрөө дараалал бичих
+            <em>(Г1-Г4 = гар, Х1-Х4 = хөл; алхам хооронд «|», хамт дарах товчийг «+»)</em></span>
+          <textarea id="cfgCustom" rows="3" placeholder="Г1 | Х2 | Г3+Х1 | Г2,Г4"></textarea>
+        </label>
+
+        <label class="field" id="mixWrap" hidden>
+          <span>Холимог дасгалд хос гарах хувь: <b id="mixVal">50%</b></span>
+          <input id="cfgMix" type="range" min="0" max="100" step="10" value="50" />
+        </label>
+
+        <div class="btn-row">
+          <button id="btnPreview" class="btn btn-sm btn-ghost">Дарааллыг харах</button>
+        </div>
+        <div id="seqPreview" class="seq-preview"></div>
+
+        <h3>Хайрцгийг шалгах</h3>
+        <p class="lede">Дарахад харгалзах гэрэл хэдхэн хугацаанд асна.</p>
+        <div class="btn-row">
+          <button class="btn btn-sm" data-test="1">Гар 1</button>
+          <button class="btn btn-sm" data-test="2">Гар 2</button>
+          <button class="btn btn-sm" data-test="4">Гар 3</button>
+          <button class="btn btn-sm" data-test="8">Гар 4</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" data-test="16">Хөл 1</button>
+          <button class="btn btn-sm" data-test="32">Хөл 2</button>
+          <button class="btn btn-sm" data-test="64">Хөл 3</button>
+          <button class="btn btn-sm" data-test="128">Хөл 4</button>
+          <button class="btn btn-sm" data-test="255">Бүгд зэрэг</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- ---------- Энэ удаагийн үр дүн ---------- -->
+    <h3>Энэ удаагийн үр дүн</h3>
+    <p class="lede">Хайрцаг цагийг өөрөө хэмжиж, үе дуусмагц бүтнээр илгээдэг.</p>
+    <div id="liveChart" class="chart chart-sm"></div>
+    <div class="table-wrap live-table">
+      <table>
+        <thead>
+          <tr><th>№</th><th>Асаасан</th><th>Төлөв</th>
+              <th class="num">Хугацаа</th><th class="num">Барьсан</th><th>Алдаа</th></tr>
+        </thead>
+        <tbody id="liveBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- =================================================== ТӨХӨӨРӨМЖ ==== -->
+  <section id="tab-devices" class="tabpanel">
+    <div class="card">
+      <h2>Шинэ хайрцаг холбох</h2>
+      <p class="lede">
+        Хайрцгийг тэжээлд залгаад WiFi-д холбоно. Дараа нь хайрцгийн тохиргооны
+        хуудас дээр харагдсан <b>ID</b> болон <b>Key</b>-г доор бичнэ.
+      </p>
+      <div class="row">
+        <label class="field"><span>Төхөөрөмжийн ID</span>
+          <input id="dvId" placeholder="RT-A1B2C3" autocapitalize="characters" spellcheck="false" />
+        </label>
+        <label class="field"><span>Key</span>
+          <input id="dvKey" placeholder="хайрцгийн хуудас дээрх Key" spellcheck="false" />
+        </label>
+      </div>
+      <label class="field"><span>Нэр <em>(заавал биш — ж: «Заал 1»)</em></span>
+        <input id="dvName" />
+      </label>
+      <button id="btnClaim" class="btn btn-primary">Холбох</button>
+      <div id="dvMsg" class="notice" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>Миний хайрцгууд</h2>
+      <p class="lede">
+        Нэг хайрцгийг зөвхөн нэг аккаунтад холбоно. Өөр хүнд өгөхдөө эндээс
+        бүртгэлээс устгана.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Нэр</th><th>ID</th><th>Төлөв</th><th class="num">Сигнал</th>
+            <th class="num">Хүлээж буй</th><th>Firmware</th><th>Сүүлд харагдсан</th><th></th>
+          </tr></thead>
+          <tbody id="devicesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================== СУРАЛЦАГЧ ==== -->
+  <section id="tab-players" class="tabpanel">
+    <div class="card">
+      <h2>Шинэ суралцагч нэмэх</h2>
+      <p class="lede">
+        Нэр бүртгэхэд нэвтрэх код автоматаар үүснэ. Хүүхэд тэр кодоор нэвтэрч
+        өөрийн ахицаа харна. И-мэйл, нууц үг шаардахгүй.
+      </p>
+      <div class="row">
+        <label class="field"><span>Нэр</span><input id="npName" placeholder="Жишээ: Болд" /></label>
+        <label class="field"><span>Анги / бүлэг <em>(заавал биш)</em></span><input id="npTeam" /></label>
+      </div>
+      <label class="field"><span>Тэмдэглэл <em>(заавал биш)</em></span><input id="npNote" /></label>
+      <label class="checkfield">
+        <input id="npLogin" type="checkbox" checked />
+        <span>Нэвтрэх код үүсгэх</span>
+      </label>
+      <button id="btnAddPlayer" class="btn btn-primary">Суралцагч нэмэх</button>
+      <div id="npMsg" class="notice" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>Бүртгэлтэй суралцагчид</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Нэр</th><th>Анги</th><th>Нэвтрэх код</th>
+            <th class="num">Тоглосон</th><th class="num">Дундаж</th><th></th>
+          </tr></thead>
+          <tbody id="playersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== ТҮҮХ ==== -->
+  <section id="tab-history" class="tabpanel">
+    <div id="unassignedBanner" class="banner" hidden>
+      <span>Хэний тоглолт болох нь тодорхойгүй <b id="unCount">0</b> тайлан байна
+        — офлайн тоглосон байж магадгүй.</span>
+      <span class="spacer"></span>
+      <button id="btnShowUnassigned" class="btn btn-sm">Харах</button>
+    </div>
+
+    <div class="card">
+      <h2>Тоглосон түүх</h2>
+      <div class="filters">
+        <label class="field"><span>Суралцагч</span><select id="hPlayer"><option value="">Бүгд</option></select></label>
+        <label class="field"><span>Дасгал</span>
+          <select id="hLevel">
+            <option value="">Бүгд</option>
+            <option value="1">1. Нэг нэгээр</option>
+            <option value="2">2. Хос хосоор</option>
+            <option value="3">3. Холимог</option>
+          </select>
+        </label>
+        <label class="field"><span>Мөч</span>
+          <select id="hLimb">
+            <option value="">Бүгд</option>
+            <option value="hand">Гараар</option>
+            <option value="foot">Хөлөөр</option>
+            <option value="both">Хосолсон</option>
+          </select>
+        </label>
+        <button id="btnHRefresh" class="btn">Шинэчлэх</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Огноо</th><th>Суралцагч</th><th>Дасгал</th><th>Мөч</th>
+            <th class="num">Зөв</th><th class="num">Дундаж</th><th class="num">Хурдан</th>
+            <th class="num">Алдаа</th><th>Төлөв</th><th></th>
+          </tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sessionDetail" class="card" hidden>
+      <h2>Нэг тоглолтын дэлгэрэнгүй</h2>
+      <p id="sdTitle" class="lede"></p>
+      <div id="sdAssign" class="banner" hidden>
+        <span>Энэ тоглолт хэнд ч оноогоогүй байна.</span>
+        <span class="spacer"></span>
+        <select id="sdPlayerSel" style="max-width:14rem"></select>
+        <button id="btnAssign" class="btn btn-sm btn-primary">Оноох</button>
+      </div>
+      <div id="sdSummary" class="stats-row"></div>
+
+      <h3>Алхам бүрийн хугацаа</h3>
+      <div id="sdChart" class="chart"></div>
+
+      <h3>Товч тус бүрийн дундаж</h3>
+      <div id="sdBtnChart" class="chart"></div>
+
+      <h3>Даралтын бүртгэл</h3>
+      <div class="table-wrap tall">
+        <table>
+          <thead><tr><th class="num">№</th><th>Асаасан</th><th>Дарсан</th><th>Зөв эсэх</th><th class="num">Хугацаа</th><th class="num">Барьсан</th></tr></thead>
+          <tbody id="sdPresses"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <a id="sdCsv" class="btn btn-sm" href="#" download>Хүснэгт татах (CSV)</a>
+        <button id="sdClose" class="btn btn-sm btn-ghost">Хаах</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== АХИЦ ==== -->
+  <section id="tab-stats" class="tabpanel">
+    <div class="card">
+      <h2>Суралцагчийн ахиц</h2>
+      <p class="lede">Шугам доошоо явбал хүүхэд хурдан болж байна гэсэн үг.</p>
+      <div class="filters">
+        <label class="field"><span>Суралцагч</span><select id="sPlayer"></select></label>
+        <label class="field"><span>Дасгал</span>
+          <select id="sLevel">
+            <option value="all">Бүгд</option>
+            <option value="1">1. Нэг нэгээр</option>
+            <option value="2">2. Хос хосоор</option>
+            <option value="3">3. Холимог</option>
+          </select>
+        </label>
+        <label class="field"><span>Мөч</span>
+          <select id="sLimb">
+            <option value="all">Бүгд</option>
+            <option value="hand">Гараар</option>
+            <option value="foot">Хөлөөр</option>
+            <option value="both">Хосолсон</option>
+          </select>
+        </label>
+      </div>
+      <div id="sProgress" class="stats-row"></div>
+
+      <h3>Тоглолт бүрийн дундаж хугацаа</h3>
+      <div id="sChart" class="chart chart-lg"></div>
+
+      <h3>Аль товч удаан байна вэ?</h3>
+      <div id="sBtnChart" class="chart"></div>
+
+      <h3>Дасгал тус бүрийн дүн</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дасгал</th><th>Мөч</th><th class="num">Тоглосон</th><th class="num">Дундаж</th><th class="num">Хамгийн хурдан</th><th class="num">Нарийвчлал</th></tr></thead>
+          <tbody id="sLevelBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Бүх суралцагчийн жагсаалт</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Суралцагч</th><th>Анги</th><th>Дасгал</th><th>Мөч</th><th class="num">Тоглосон</th><th class="num">Дундаж</th><th class="num">Хамгийн хурдан</th></tr></thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= ЛОГ ==== -->
+  <section id="tab-logs" class="tabpanel">
+    <div class="card">
+      <h2>Системийн бүртгэл</h2>
+      <p class="lede">Техникийн асуудал гарвал энд хартай.</p>
+      <button id="btnLogRefresh" class="btn btn-sm">Шинэчлэх</button>
+      <div class="table-wrap tall">
+        <table>
+          <thead><tr><th>Цаг</th><th>Эх</th><th>Төрөл</th><th>Мессеж</th></tr></thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pagefoot">
+  <span>Хайрцаг дээр 4 гарын, 4 хөлийн товч байна.</span>
+  <span class="link" data-tab="logs">Системийн бүртгэл</span>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

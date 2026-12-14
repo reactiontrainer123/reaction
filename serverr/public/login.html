@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Нэвтрэх — Реакц сургалт</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .gate { min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; }
+  .gate-in { width: 100%; max-width: 27rem; }
+  .brandmark { text-align: center; margin-bottom: 1.6rem; }
+  .brandmark .pads { display: flex; gap: .4rem; justify-content: center; margin-bottom: .9rem; }
+  .brandmark .pads i {
+    width: 2.1rem; height: 1.7rem; border-radius: 7px; display: block;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.14);
+  }
+  .brandmark h1 { font: 800 1.6rem/1.2 var(--slab); margin: 0 0 .3rem; color: var(--ink); }
+  .brandmark p { margin: 0; color: var(--ink-soft); font-size: .98rem; }
+
+  .who { display: flex; gap: .5rem; margin-bottom: 1.1rem; }
+  .who button {
+    flex: 1; padding: .85rem .5rem; border: 1px solid var(--edge); background: var(--panel);
+    border-radius: 12px; font: 700 1rem/1.2 var(--sans); color: var(--ink-soft); cursor: pointer;
+  }
+  .who button[aria-selected="true"] {
+    background: var(--wood); border-color: var(--wood); color: #FFF3DF;
+  }
+
+  .gate form { background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 16px; padding: 1.4rem 1.3rem 1.5rem; }
+  .gate h2 { font: 800 1.15rem/1.3 var(--slab); margin: 0 0 .25rem; }
+  .gate .sub { color: var(--ink-soft); font-size: .93rem; margin: 0 0 1.1rem; }
+  .gate label { display: block; font-weight: 700; font-size: .92rem; margin: .95rem 0 .3rem; }
+  .gate input {
+    width: 100%; padding: .75rem .8rem; border: 1px solid var(--edge); border-radius: 10px;
+    background: #fff; font-size: 1.02rem; color: var(--ink); font-family: var(--sans);
+  }
+  .gate input:focus-visible { outline: 3px solid var(--p1); outline-offset: 1px; }
+  #codeInput {
+    font: 800 1.5rem/1.2 var(--slab); letter-spacing: .13em; text-align: center;
+    text-transform: uppercase;
+  }
+  .gate button[type="submit"] {
+    width: 100%; margin-top: 1.3rem; padding: .95rem; border: 0; border-radius: 12px;
+    background: var(--good); color: #FFF8EA; font: 800 1.15rem/1 var(--slab); cursor: pointer;
+  }
+  .gate button[type="submit"]:hover { filter: brightness(1.06); }
+  .gate button[type="submit"]:disabled { opacity: .55; cursor: default; }
+  .swap { text-align: center; margin: 1rem 0 0; font-size: .93rem; color: var(--ink-soft); }
+  .swap button {
+    background: none; border: 0; padding: 0; color: var(--wood); font: inherit;
+    font-weight: 700; text-decoration: underline; cursor: pointer;
+  }
+  .msg { margin-top: 1rem; padding: .75rem .9rem; border-radius: 10px; font-size: .95rem; }
+  .msg.err { background: #F8E3DC; color: #7A2E1A; border: 1px solid #E3B6A6; }
+  .msg.ok  { background: #E6EBD5; color: #44532A; border: 1px solid #C3CFA3; }
+  .note { margin: 1.3rem 0 0; font-size: .88rem; color: var(--ink-soft); text-align: center; }
+</style>
+</head>
+<body>
+<div class="gate">
+  <div class="gate-in">
+
+    <div class="brandmark">
+      <div class="pads" aria-hidden="true">
+        <i style="background:var(--p1)"></i><i style="background:var(--p2)"></i>
+        <i style="background:var(--p3)"></i><i style="background:var(--p4)"></i>
+      </div>
+      <h1>Реакц сургалт</h1>
+      <p>Хүүхдийн ой тогтоолт, хариу урвалын дасгал</p>
+    </div>
+
+    <div class="who" role="tablist">
+      <button type="button" role="tab" id="whoTeacher" aria-selected="true">Багш</button>
+      <button type="button" role="tab" id="whoStudent" aria-selected="false">Суралцагч</button>
+    </div>
+
+    <!-- ============ БАГШ: нэвтрэх ============ -->
+    <form id="formLogin" autocomplete="on">
+      <h2>Тавтай морил</h2>
+      <p class="sub">Багшийн аккаунтаараа нэвтэрнэ үү.</p>
+
+      <label for="loginEmail">И-мэйл</label>
+      <input id="loginEmail" name="email" type="email" autocomplete="username" required />
+
+      <label for="loginPass">Нууц үг</label>
+      <input id="loginPass" name="password" type="password" autocomplete="current-password" required />
+
+      <button type="submit">Нэвтрэх</button>
+      <p class="swap">Аккаунт байхгүй юу? <button type="button" id="goRegister">Шинээр үүсгэх</button></p>
+    </form>
+
+    <!-- ============ БАГШ: бүртгүүлэх ============ -->
+    <form id="formRegister" hidden autocomplete="on">
+      <h2>Багшийн аккаунт</h2>
+      <p class="sub">Үүсгэсний дараа төхөөрөмжөө холбож, суралцагчдаа нэмнэ.</p>
+
+      <label for="regName">Таны нэр</label>
+      <input id="regName" name="name" autocomplete="name" required />
+
+      <label for="regEmail">И-мэйл</label>
+      <input id="regEmail" name="email" type="email" autocomplete="username" required />
+
+      <label for="regPass">Нууц үг</label>
+      <input id="regPass" name="password" type="password" autocomplete="new-password"
+             minlength="8" required />
+      <p class="sub" style="margin:.35rem 0 0">Хамгийн багадаа 8 тэмдэгт.</p>
+
+      <button type="submit">Аккаунт үүсгэх</button>
+      <p class="swap">Аль хэдийн бүртгэлтэй юу? <button type="button" id="goLogin">Нэвтрэх</button></p>
+    </form>
+
+    <!-- ============ СУРАЛЦАГЧ ============ -->
+    <form id="formCode" hidden>
+      <h2>Нэвтрэх код</h2>
+      <p class="sub">Багшаасаа авсан 8 тэмдэгт кодоо бичнэ үү.</p>
+
+      <label for="codeInput">Код</label>
+      <input id="codeInput" name="code" inputmode="latin" autocapitalize="characters"
+             autocomplete="off" spellcheck="false" placeholder="ABCD-1234"
+             maxlength="9" required />
+
+      <button type="submit">Орох</button>
+      <p class="note">Код мартсан бол багшаасаа шинээр аваарай.</p>
+    </form>
+
+    <div id="msg" hidden></div>
+  </div>
+</div>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const forms = {
+  login: $('#formLogin'),
+  register: $('#formRegister'),
+  code: $('#formCode'),
+};
+const msg = $('#msg');
+
+function show(which) {
+  for (const [k, f] of Object.entries(forms)) f.hidden = (k !== which);
+  msg.hidden = true;
+  const teacher = which !== 'code';
+  $('#whoTeacher').setAttribute('aria-selected', String(teacher));
+  $('#whoStudent').setAttribute('aria-selected', String(!teacher));
+  const first = forms[which].querySelector('input');
+  if (first) setTimeout(() => first.focus(), 30);
+}
+
+function say(text, kind = 'err') {
+  msg.textContent = text;
+  msg.className = `msg ${kind}`;
+  msg.hidden = false;
+}
+
+$('#whoTeacher').onclick = () => show('login');
+$('#whoStudent').onclick = () => show('code');
+$('#goRegister').onclick = () => show('register');
+$('#goLogin').onclick = () => show('login');
+
+// Кодыг бичих үед автоматаар зураас тавина
+$('#codeInput').addEventListener('input', (e) => {
+  const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  e.target.value = raw.length > 4 ? `${raw.slice(0, 4)}-${raw.slice(4)}` : raw;
+});
+
+async function post(path, body, btn) {
+  btn.disabled = true;
+  try {
+    const r = await fetch(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({ error: 'Серверээс хариу ирсэнгүй' }));
+    if (!r.ok || !j.ok) throw new Error(j.error || `Алдаа (${r.status})`);
+    return j;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+const go = (user) => {
+  location.href = user.role === 'student' ? 'student.html' : 'index.html';
+};
+
+forms.login.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  try {
+    const j = await post('/api/auth/login', {
+      email: $('#loginEmail').value.trim(),
+      password: $('#loginPass').value,
+    }, btn);
+    go(j.user);
+  } catch (err) { say(err.message); }
+});
+
+forms.register.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  try {
+    const j = await post('/api/auth/register', {
+      name: $('#regName').value.trim(),
+      email: $('#regEmail').value.trim(),
+      password: $('#regPass').value,
+    }, btn);
+    go(j.user);
+  } catch (err) { say(err.message); }
+});
+
+forms.code.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  try {
+    const j = await post('/api/auth/login-code', { code: $('#codeInput').value }, btn);
+    go(j.user);
+  } catch (err) { say(err.message); }
+});
+
+// Аль хэдийн нэвтэрсэн бол шууд оруулна
+fetch('/api/auth/me').then((r) => r.json()).then((j) => {
+  if (j.user) go(j.user);
+}).catch(() => {});
+</script>
+</body>
+</html>

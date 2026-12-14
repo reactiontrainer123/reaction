@@ -1,0 +1,54 @@
+# ===========================================================================
+#  systemd unit — /etc/systemd/system/reaction-trainer.service
+#
+#  Суулгах:
+#      sudo cp reaction-trainer.service /etc/systemd/system/
+#      sudo systemctl daemon-reload
+#      sudo systemctl enable --now reaction-trainer
+#
+#  Лог харах:   journalctl -u reaction-trainer -f
+#  Дахин эхлүүлэх: sudo systemctl restart reaction-trainer
+# ===========================================================================
+[Unit]
+Description=Reaction Trainer — хүүхдийн ой тогтоолтын дасгалын сервер
+Documentation=https://github.com/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trainer
+Group=trainer
+WorkingDirectory=/opt/reaction-trainer/server
+ExecStart=/usr/bin/node src/index.js
+EnvironmentFile=/opt/reaction-trainer/server/.env
+
+# --- Унтарвал автоматаар босгоно ---------------------------------------
+Restart=always
+RestartSec=3
+# 5 минутад 10 удаа унавал зогсооно (мөчлөгт орохоос сэргийлнэ)
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+# --- Лог ---------------------------------------------------------------
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=reaction-trainer
+
+# --- Хамгаалалт --------------------------------------------------------
+# Процесс нь зөвхөн өөрийн хавтсанд бичиж чадна (SQLite файл тэнд байна)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/reaction-trainer/server/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+
+[Install]
+WantedBy=multi-user.target

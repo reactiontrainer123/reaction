@@ -1,0 +1,59 @@
+# ===========================================================================
+#  Caddy — /etc/caddy/Caddyfile
+#
+#  Caddy нь Let's Encrypt-ээс гэрчилгээг ӨӨРӨӨ авч, ӨӨРӨӨ шинэчилнэ.
+#  Гараар certbot ажиллуулах шаардлагагүй.
+#
+#  Домэйн: rtrainer.duckdns.org (DuckDNS).
+#  duckdns.org дээрх «current ip» нь энэ серверийн public IP-г заасан байх
+#  ёстой. Шалгах:  dig +short rtrainer.duckdns.org
+# ===========================================================================
+
+rtrainer.duckdns.org {
+
+	# --- Node сервер рүү дамжуулна -----------------------------------
+	# Node нь зөвхөн 127.0.0.1 дээр сонсдог (.env дотор HOST=127.0.0.1),
+	# тул гаднаас шууд холбогдох боломжгүй. Бүх урсгал Caddy-гаар орно.
+	reverse_proxy 127.0.0.1:8080 {
+		# WebSocket (/ws/device ба /ws/ui) автоматаар дамжина.
+		# ESP32 удаан чимээгүй байж болзошгүй тул хугацааг уртасгана.
+		transport http {
+			read_timeout 300s
+			write_timeout 300s
+		}
+	}
+
+	# --- Аюулгүй байдлын толгойнууд ----------------------------------
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options    "nosniff"
+		X-Frame-Options           "DENY"
+		Referrer-Policy           "same-origin"
+		-Server
+	}
+
+	# --- Лог ----------------------------------------------------------
+	log {
+		output file /var/log/caddy/trainer.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format console
+	}
+
+	encode gzip zstd
+}
+
+# ---------------------------------------------------------------------------
+#  ТЭМДЭГЛЭЛ — ESP32 ба TLS
+#
+#  ESP32 нь wss://rtrainer.duckdns.org/ws/device рүү холбогдоно.
+#  Firmware дээр WSS_INSECURE 1 бол гэрчилгээг шалгахгүй (шифрлэгдсэн ч
+#  MITM-д нээлттэй). Бодит ашиглалтад firmware/src/config.h дотор
+#  WSS_CA_CERT-д үндсэн гэрчилгээг хийж, WSS_INSECURE 0 болгоно:
+#
+#      openssl s_client -showcerts -connect rtrainer.duckdns.org:443 </dev/null
+#
+#  Гарах жагсаалтын ХАМГИЙН СҮҮЛИЙН (root) гэрчилгээг хуулна.
+#  Let's Encrypt бол ISRG Root X1 — https://letsencrypt.org/certs/
+# ---------------------------------------------------------------------------

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Миний ахиц — Реакц сургалт</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%235B3E2B'/><rect x='5' y='5' width='10' height='10' rx='3' fill='%23E3A32A'/><rect x='17' y='5' width='10' height='10' rx='3' fill='%23C14A30'/><rect x='5' y='17' width='10' height='10' rx='3' fill='%237E9442'/><rect x='17' y='17' width='10' height='10' rx='3' fill='%233B6E72'/></svg>" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div>
+      <h1>Миний ахиц</h1>
+      <div class="sub" id="meSub">…</div>
+    </div>
+  </div>
+  <div class="status-group">
+    <span class="who-chip">
+      <b id="meName">…</b>
+      <button type="button" id="btnLogout">Гарах</button>
+    </span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="me">Ахиц</button>
+  <button class="tab" data-tab="games">Миний тоглолтууд</button>
+</nav>
+
+<main>
+  <!-- ====================================================== АХИЦ ==== -->
+  <section id="tab-me" class="tabpanel active">
+    <div class="card">
+      <h2>Чи хэр сайжирсан бэ?</h2>
+      <p class="lede">Шугам доошоо явбал чи хурдан болж байна гэсэн үг.</p>
+      <div class="filters">
+        <label class="field"><span>Дасгал</span>
+          <select id="sLevel">
+            <option value="all">Бүгд</option>
+            <option value="1">1. Нэг нэгээр</option>
+            <option value="2">2. Хос хосоор</option>
+            <option value="3">3. Холимог</option>
+          </select>
+        </label>
+        <label class="field"><span>Мөч</span>
+          <select id="sLimb">
+            <option value="all">Бүгд</option>
+            <option value="hand">Гараар</option>
+            <option value="foot">Хөлөөр</option>
+            <option value="both">Хосолсон</option>
+          </select>
+        </label>
+      </div>
+      <div id="sProgress" class="stats-row"></div>
+
+      <h3>Тоглолт бүрийн дундаж хугацаа</h3>
+      <div id="sChart" class="chart chart-lg"></div>
+
+      <h3>Аль товч чамд удаан байна вэ?</h3>
+      <div id="sBtnChart" class="chart"></div>
+
+      <h3>Дасгал тус бүрийн дүн</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дасгал</th><th>Мөч</th><th class="num">Тоглосон</th>
+            <th class="num">Дундаж</th><th class="num">Хамгийн хурдан</th><th class="num">Нарийвчлал</th></tr></thead>
+          <tbody id="sLevelBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================= ТОГЛОЛТУУД ==== -->
+  <section id="tab-games" class="tabpanel">
+    <div class="card">
+      <h2>Миний тоглолтууд</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Огноо</th><th>Дасгал</th><th>Мөч</th>
+            <th class="num">Зөв</th><th class="num">Дундаж</th>
+            <th class="num">Хурдан</th><th class="num">Алдаа</th><th></th>
+          </tr></thead>
+          <tbody id="gamesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sessionDetail" class="card" hidden>
+      <h2>Нэг тоглолтын дэлгэрэнгүй</h2>
+      <p id="sdTitle" class="lede"></p>
+      <div id="sdSummary" class="stats-row"></div>
+
+      <h3>Алхам бүрийн хугацаа</h3>
+      <div id="sdChart" class="chart"></div>
+
+      <h3>Даралтын бүртгэл</h3>
+      <div class="table-wrap tall">
+        <table>
+          <thead><tr><th class="num">№</th><th>Асаасан</th><th>Дарсан</th>
+            <th>Зөв эсэх</th><th class="num">Хугацаа</th><th class="num">Барьсан</th></tr></thead>
+          <tbody id="sdPresses"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button id="sdClose" class="btn btn-sm btn-ghost">Хаах</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pagefoot">
+  <span>Багш чамд шинэ код өгч чадна.</span>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/student.js"></script>
+</body>
+</html>

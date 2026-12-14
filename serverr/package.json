@@ -1,0 +1,22 @@
+{
+  "name": "reaction-trainer-server",
+  "version": "3.0.0",
+  "description": "Reaction trainer - public web system (accounts, devices, batch upload)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "sim": "node src/simulator.js",
+    "sim:offline": "node src/simulator.js --offline 3",
+    "reset-db": "node -e \"import('node:fs').then(f=>{f.rmSync('data/trainer.db',{force:true});f.rmSync('data/trainer.db-wal',{force:true});f.rmSync('data/trainer.db-shm',{force:true});console.log('DB устлаа');})\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.21.1",
+    "ws": "^8.18.0"
+  }
+}
